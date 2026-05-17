@@ -1,65 +1,79 @@
-import Image from "next/image";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import LandingClient from "@/components/LandingClient";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+interface SiteContent {
+  hero_title?: string;
+  hero_subtitle?: string;
+  hero_cta?: string;
+  services?: { icon: string; title: string; desc: string }[];
+  testimonials?: { name: string; university: string; text: string; rating: number }[];
+}
+
+async function getContent(): Promise<SiteContent> {
+  try {
+    const contents = await prisma.siteContent.findMany();
+    const contentMap: SiteContent = {};
+    
+    contents.forEach((c) => {
+      if (c.type === "JSON") {
+        try {
+          (contentMap as any)[c.key] = JSON.parse(c.value);
+        } catch {
+          (contentMap as any)[c.key] = c.value;
+        }
+      } else {
+        (contentMap as any)[c.key] = c.value;
+      }
+    });
+    
+    return contentMap;
+  } catch {
+    return {};
+  }
+}
+
+async function checkUserSession(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("user_token")?.value;
+  
+  if (!token) return false;
+  
+  try {
+    const payload = JSON.parse(Buffer.from(token, "base64").toString());
+    return payload.type === "user" && payload.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+export default async function Home() {
+  const dbContent = await getContent();
+  const isLoggedIn = await checkUserSession();
+  
+  if (isLoggedIn) {
+    redirect("/dashboard");
+  }
+
+  // Default values
+  const content = {
+    heroTitle: dbContent.hero_title || "Tugas & Skripsi Bikin Stres? Kami Bantu Sampai Beres.",
+    heroSubtitle: dbContent.hero_subtitle || "Pendampingan tugas, pembuatan aplikasi web skripsi, sistem informasi, dan revisi akademik. Dijamin aman, dosen-friendly, dan bebas drama.",
+    heroCta: dbContent.hero_cta || "Konsultasi Gratis Sekarang",
+    services: dbContent.services || [
+      { icon: "language", title: "Web Skripsi & Sistem Informasi", desc: "Pembuatan full aplikasi web (PHP, Laravel, React, Node) mulai dari database hingga deploy ke hosting." },
+      { icon: "terminal", title: "Coding Assignment Help", desc: "Bantuan pengerjaan tugas coding harian untuk bahasa C++, Java, Python, dan algoritma dasar." },
+      { icon: "menu_book", title: "Skripsi & Proposal Mentoring", desc: "Bimbingan intensif penulisan bab 1-5, review jurnal, dan penyusunan proposal yang solid." },
+      { icon: "bug_report", title: "Debugging & Error Fix", desc: "Aplikasi error H-1 sidang? Tenang, kami bantu fix bug logic maupun syntax error dengan cepat." },
+      { icon: "co_present", title: "Sidang Preparation", desc: "Simulasi tanya jawab sidang, tips menjawab dosen killer, dan persiapan slide presentasi." },
+    ],
+    testimonials: dbContent.testimonials || [
+      { name: "Ahmad Fauzan", university: "Universitas Indonesia", text: "Sangat membantu! Skripsi saya ACC dalam 2 bulan berkat bimbingan intensif dari tim.", rating: 5 },
+      { name: "Dewi Lestari", university: "ITB", text: "Aplikasi skripsi dibuat dengan sangat profesional. Source code rapi dan dokumentasi lengkap.", rating: 5 },
+      { name: "Budi Santoso", university: "UGM", text: "Awalnya ragu, tapi hasilnya memuaskan. Dosen pembimbing langsung ACC tanpa revisi besar!", rating: 5 },
+    ],
+  };
+
+  return <LandingClient content={content} isLoggedIn={isLoggedIn} />;
 }

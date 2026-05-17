@@ -1,0 +1,42 @@
+[
+  {
+    "keywords": ["/menu", "menu", "help", "bantuan", "/help", "start", "/start"],
+    "answer": "🤖 **Daftar Perintah Bot Joki Bilhaq**\nSilakan ketik perintah di bawah ini:\n\n🔹 **/layanan** - Cek daftar jasa kami\n🔹 **/harga** - Info pricelist & tarif\n🔹 **/skripsi** - Jasa pembuatan skripsi\n🔹 **/bayar** - Metode pembayaran\n🔹 **/garansi** - Ketentuan revisi & garansi\n🔹 **/kontak** - Hubungi Admin WhatsApp\n🔹 **/teknologi** - Stack pemrograman\n🔹 **/lokasi** - Lokasi kami"
+  },
+  {
+    "keywords": ["/layanan", "layanan", "jasa"],
+    "answer": "🛠️ **Layanan Joki Bilhaq**:\n1. **Web Skripsi & SI** (Full Stack)\n2. **Tugas Coding Harian** (Java/Python/C++)\n3. **Mentoring** Bab 1-5\n4. **Debugging** Aplikasi Error\n5. **Sidang Prep** (Slide & Latihan)"
+  },
+  {
+    "keywords": ["/harga", "harga", "biaya", "tarif"],
+    "answer": "💰 **Estimasi Harga**:\n- 💻 **Tugas Harian**: Rp 50rb - 150rb\n- 🎓 **App Skripsi**: Mulai Rp 1.5jt\n- 📝 **Proposal**: Mulai Rp 300rb\n\n*Harga fix tergantung kerumitan. Chat admin untuk nego!*"
+  },
+  {
+    "keywords": ["/skripsi", "skripsi", "ta"],
+    "answer": "🎓 **Jasa Skripsi Full**:\nKami bantu dari Judul → Proposal → Aplikasi (Web/Mobile) → Revisi.\nGaransi bimbingan sampai ACC! 🚀"
+  },
+  {
+    "keywords": ["/bayar", "bayar", "transfer"],
+    "answer": "💳 **Pembayaran**:\n- Transfer Bank (BCA/Mandiri)\n- E-Wallet (Dana/OVO)\n\n**Sistem**: DP 50% di awal, Pelunasan setelah demo program selesai."
+  },
+  {
+    "keywords": ["/garansi", "garansi", "revisi"],
+    "answer": "✅ **Garansi Revisi**:\nKami berikan garansi revisi **Unlimited** untuk bug/error pada fitur yang disepakati sampai program di-ACC dosen/penguji."
+  },
+  {
+    "keywords": ["/kontak", "kontak", "wa", "admin"],
+    "answer": "📞 **Hubungi Admin**:\nSilakan klik link di bawah ini untuk lanjut chat via WhatsApp:\n\nhttps://wa.me/6285693612624?text=Halo%20Admin%20Joki%20Bilhaq%2C%20saya%20mau%20konsultasi\n\n(Admin Fast Response 09:00 - 21:00 WIB)"
+  },
+  {
+    "keywords": ["/teknologi", "teknologi", "stack"],
+    "answer": "💻 **Tech Stack**:\nBackend: Laravel, Node.js, Python, Java\nFrontend: React, Next.js, Vue, Tailwind\nMobile: Flutter, React Native\nDatabase: MySQL, PostgreSQL, Firebase"
+  },
+  {
+    "keywords": ["/lokasi", "lokasi"],
+    "answer": "📍 **Lokasi**:\nTim kami bekerja secara **Remote** dari Jakarta & Bandung. Melayani klien seluruh Indonesia secara online."
+  },
+  {
+    "keywords": ["halo", "hi", "test", "p"],
+    "answer": "Halo! Ketik **/menu** untuk melihat daftar perintah yang tersedia. 🤖"
+  }
+]

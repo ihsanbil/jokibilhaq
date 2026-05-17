@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+enum WorkStatus {
+  QUEUED
+  IN_PROGRESS
+  REVISION
+  COMPLETED
+}
+
+enum PaymentStage {
+  DEPOSIT
+  SETTLEMENT
+  FULL
+}
+
+model Transaction {
+  id               String        @id @default(uuid())
+  orderId          String        @unique @map("order_id")
+  amount           Int           // Current bill amount (e.g. DP or Remaining)
+  totalAmount      Int           @default(0) @map("total_amount") // Full package price
+  paidAmount       Int           @default(0) @map("paid_amount")  // Accumulative paid
+  paymentStage     PaymentStage  @default(DEPOSIT) @map("payment_stage")
+  snapToken        String?       @map("snap_token")
+
+  status           PaymentStatus @default(PENDING)
+  workStatus       WorkStatus    @default(QUEUED) @map("work_status")
+  paymentMethod    String?       @map("payment_method")
+  paymentUrl       String?       @map("payment_url")
+  
+  // Customer info (link to User if logged in)
+  userId           String?       @map("user_id")
+  user             User?         @relation(fields: [userId], references: [id])
+  customerName     String        @map("customer_name")
+  customerWhatsapp String        @map("customer_whatsapp")
+  customerNotes    String?       @map("customer_notes")
+
+  // Package info
+  packageId        String?       @map("package_id")
+  package          Package?      @relation(fields: [packageId], references: [id])
+
+  veripayReference String?       @map("veripay_reference")
+  
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  @@map("transactions")
+}
+
+// ============ USER & ADMIN ============
+
+model User {
+  id           String        @id @default(uuid())
+  email        String?       @unique
+  password     String
+  name         String
+  phone        String?       @unique
+  
+  verificationCode String?       @map("verification_code")
+  isVerified      Boolean       @default(false) @map("is_verified")
+  
+  transactions Transaction[]
+  
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+model Admin {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  name      String
+  role      AdminRole @default(ADMIN)
+  
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+// ============ PACKAGES ============
+
+model Package {
+  id           String        @id @default(uuid())
+  name         String
+  description  String        @db.Text
+  price        Int
+  dpPercentage Int           @default(50) @map("dp_percentage")
+  isActive     Boolean       @default(true) @map("is_active")
+  isBestSeller Boolean       @default(false) @map("is_best_seller")
+  features     String        @db.Text // JSON array stored as string
+  imageUrl     String?       @map("image_url")
+  
+  transactions Transaction[]
+  
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@map("packages")
+}
+
+// ============ SITE CONTENT ============
+
+enum ContentType {
+  TEXT
+  JSON
+  IMAGE_URL
+}
+
+model SiteContent {
+  id    String      @id @default(uuid())
+  key   String      @unique
+  value String      @db.LongText
+  type  ContentType @default(TEXT)
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_contents")
+}

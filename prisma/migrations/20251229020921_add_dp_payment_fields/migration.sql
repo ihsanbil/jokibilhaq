@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `transactions` ADD COLUMN `paid_amount` INTEGER NOT NULL DEFAULT 0,
+    ADD COLUMN `payment_stage` ENUM('DEPOSIT', 'SETTLEMENT', 'FULL') NOT NULL DEFAULT 'DEPOSIT',
+    ADD COLUMN `snap_token` VARCHAR(191) NULL,
+    ADD COLUMN `total_amount` INTEGER NOT NULL DEFAULT 0;
